@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import latin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import latinExt from '@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2?url';
 import wordmark from '../assets/social.svg';
+import icon from '../assets/icon.svg';
 import { author, home, languages, linkedin, locales, profile, type Locale } from '../content';
 import '../styles/site.css';
 
@@ -16,6 +17,10 @@ const text = locales[lang];
 const title = `${author} — ${text.role} ${text.also}`;
 const canonical = new URL(home(lang), Astro.site);
 const image = await getImage({ src: wordmark, width: 1200, format: 'png' });
+const imageUrl = new URL(image.src, Astro.site);
+const touchIcon = await getImage({ src: icon, width: 180, height: 180, format: 'png' });
+const pngIcon = await getImage({ src: icon, width: 48, height: 48, format: 'png' });
+const siteId = new URL('/#website', Astro.site);
 const personId = new URL('/#person', Astro.site);
 const schema = {
   '@context': 'https://schema.org',
@@ -25,15 +30,27 @@ const schema = {
       '@id': personId,
       name: author,
       jobTitle: text.role,
+      description: text.description,
       url: canonical,
       sameAs: [profile, linkedin],
     },
     {
       '@type': 'WebSite',
+      '@id': siteId,
       name: author,
-      url: canonical,
+      url: new URL('/', Astro.site),
       inLanguage: lang,
       author: { '@id': personId },
+    },
+    {
+      '@type': 'ProfilePage',
+      '@id': new URL('#profile', canonical),
+      name: title,
+      description: text.description,
+      url: canonical,
+      inLanguage: lang,
+      isPartOf: { '@id': siteId },
+      mainEntity: { '@id': personId },
     },
   ],
 };
@@ -46,7 +63,10 @@ const schema = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101927" />
     <title>{notFound ? `${text.missing.title} — ${author}` : title}</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/png" sizes="48x48" href={pngIcon.src} />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href={touchIcon.src} />
     {[latin, latinExt].map((font) => (
       <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     ))}
@@ -55,19 +75,29 @@ const schema = {
     ) : (
       <>
         <meta name="description" content={text.description} />
+        <meta name="author" content={author} />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
         <link rel="canonical" href={canonical} />
         {languages.length > 1 &&
           languages.map((code) => (
             <link rel="alternate" hreflang={code} href={new URL(home(code), Astro.site)} />
           ))}
         <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={author} />
+        <meta property="og:locale" content={text.socialLocale} />
         <meta property="og:url" content={canonical} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={text.description} />
-        <meta property="og:image" content={new URL(image.src, Astro.site)} />
+        <meta property="og:image" content={imageUrl} />
+        <meta property="og:image:type" content="image/png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content={author} />
+        <meta property="og:image:alt" content={text.imageAlt} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={text.description} />
+        <meta name="twitter:image" content={imageUrl} />
+        <meta name="twitter:image:alt" content={text.imageAlt} />
         <script
           is:inline
           type="application/ld+json"

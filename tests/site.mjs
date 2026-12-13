@@ -42,9 +42,37 @@ try {
   assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), canonical);
   const image = new URL(await page.locator('meta[property="og:image"]').getAttribute('content'));
   assert.equal(image.origin, new URL(canonical).origin);
+  assert.equal(await page.locator('meta[name=author]').getAttribute('content'), 'Tomáš Veselý');
+  assert.equal(
+    await page.locator('meta[property="og:site_name"]').getAttribute('content'),
+    'Tomáš Veselý',
+  );
+  assert.equal(await page.locator('meta[property="og:locale"]').getAttribute('content'), 'en_US');
+  assert.equal(
+    await page.locator('meta[name="twitter:card"]').getAttribute('content'),
+    'summary_large_image',
+  );
+  assert.equal(
+    await page.locator('meta[name="twitter:image"]').getAttribute('content'),
+    image.href,
+  );
+  for (const selector of [
+    'link[rel=apple-touch-icon]',
+    'link[rel=icon][type="image/png"]',
+    'link[rel=icon][type="image/svg+xml"]',
+  ]) {
+    const href = await page.locator(selector).getAttribute('href');
+    assert.equal((await page.request.get(href)).status(), 200);
+  }
   assert.equal((await page.request.get(image.pathname)).status(), 200);
   const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
-  assert.deepEqual(graph['@graph'].map((node) => node['@type']).sort(), ['Person', 'WebSite']);
+  assert.deepEqual(
+    graph['@graph'].map((node) => node['@type']).sort(),
+    ['Person', 'ProfilePage', 'WebSite'],
+  );
+  const person = graph['@graph'].find((node) => node['@type'] === 'Person');
+  const profilePage = graph['@graph'].find((node) => node['@type'] === 'ProfilePage');
+  assert.equal(profilePage.mainEntity['@id'], person['@id']);
   assert.ok(
     (await (await page.request.get('/sitemap.xml')).text()).includes(`<loc>${canonical}</loc>`),
   );

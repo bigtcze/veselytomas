@@ -3,6 +3,8 @@ export const en = {
   also: '& Open-Source Creator',
   description:
     'Senior infrastructure engineer specializing in on-premises enterprise infrastructure, Linux, Windows Server, virtualization, storage and automation.',
+  socialLocale: 'en_US',
+  imageAlt: 'Tomáš Veselý — veselytomas.com',
   skip: 'Skip to content',
   nav: 'On this page',
   about: 'About',
