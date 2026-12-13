@@ -58,10 +58,8 @@ try {
   }
   assert.equal((await page.request.get(image.pathname)).status(), 200);
   const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
-  assert.deepEqual(
-    graph['@graph'].map((node) => node['@type']).sort(),
-    ['Person', 'ProfilePage', 'WebSite'],
-  );
+  const types = graph['@graph'].map((node) => node['@type']).sort();
+  assert.deepEqual(types, ['Person', 'ProfilePage', 'WebSite']);
   const person = graph['@graph'].find((node) => node['@type'] === 'Person');
   const profilePage = graph['@graph'].find((node) => node['@type'] === 'ProfilePage');
   assert.equal(profilePage.mainEntity['@id'], person['@id']);
@@ -115,8 +113,9 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0));
     const header = await page.getByRole('banner').boundingBox();
     const main = await page.getByRole('main').boundingBox();
+    const desktop = width >= 1440;
     assert.ok(
-      width >= 1440 ? header.x + header.width <= main.x : header.y + header.height <= main.y,
+      desktop ? header.x + header.width <= main.x : header.y + header.height <= main.y,
       `Layout at ${width}px`,
     );
     const profiles = page.locator('.profiles');

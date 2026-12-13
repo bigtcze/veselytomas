@@ -25,6 +25,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const text = locales[lang];
+const intro = text.intro.map((paragraph) => paragraph.split('**'));
 ---
 
 <Page lang={lang}>
@@ -55,10 +56,8 @@ const text = locales[lang];
     <main id="content" tabindex="-1">
       <section id="about" aria-labelledby="about-title">
         <h2 id="about-title">{text.about}</h2>
-        {text.intro.map((paragraph) => (
-          <p>
-            {paragraph.split('**').map((part, index) => (index % 2 ? <strong>{part}</strong> : part))}
-          </p>
+        {intro.map((parts) => (
+          <p>{parts.map((part, i) => (i % 2 ? <strong>{part}</strong> : part))}</p>
         ))}
       </section>
       <section id="projects" aria-labelledby="projects-title">
