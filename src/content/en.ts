@@ -13,10 +13,10 @@ export const en = {
   linkedin: 'LinkedIn',
   onGitHub: 'on GitHub',
   intro: [
-    'I’m a Senior Infrastructure Engineer specializing in the design, implementation and operation of on-premises enterprise infrastructure, with extensive expertise in both Linux and Windows Server environments.',
-    'My work covers the entire infrastructure stack, from physical servers and enterprise storage to virtualization, backup and disaster recovery. My core technologies include VMware vSphere, vSAN and Proxmox VE.',
-    'I focus on infrastructure reliability, security, high availability, performance and observability. I use PowerShell, Ansible and Terraform to automate infrastructure operations and reduce unnecessary complexity.',
-    'Outside of my professional work, I maintain my own infrastructure and develop open-source software. I’m particularly interested in self-hosted solutions, infrastructure automation and building practical, reliable tools that solve real-world problems.',
+    'I’m a **Senior Infrastructure Engineer** specializing in the design, implementation and operation of **on-premises enterprise infrastructure**, with extensive expertise in both **Linux and Windows Server** environments.',
+    'My work covers the entire infrastructure stack, from physical servers and enterprise storage to virtualization, backup and disaster recovery. My core technologies include **VMware vSphere, vSAN and Proxmox VE**.',
+    'I focus on infrastructure reliability, security, high availability, performance and observability. I use **PowerShell, Ansible and Terraform** to automate infrastructure operations and reduce unnecessary complexity.',
+    'Outside of my professional work, I maintain my own infrastructure and develop **open-source software**. I’m particularly interested in self-hosted solutions, infrastructure automation and building practical, reliable tools that solve real-world problems.',
   ],
   summaries: {
     autocontroller:

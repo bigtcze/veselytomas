@@ -56,7 +56,9 @@ const text = locales[lang];
       <section id="about" aria-labelledby="about-title">
         <h2 id="about-title">{text.about}</h2>
         {text.intro.map((paragraph) => (
-          <p>{paragraph}</p>
+          <p>
+            {paragraph.split('**').map((part, index) => (index % 2 ? <strong>{part}</strong> : part))}
+          </p>
         ))}
       </section>
       <section id="projects" aria-labelledby="projects-title">

@@ -42,20 +42,12 @@ try {
   assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), canonical);
   const image = new URL(await page.locator('meta[property="og:image"]').getAttribute('content'));
   assert.equal(image.origin, new URL(canonical).origin);
-  assert.equal(await page.locator('meta[name=author]').getAttribute('content'), 'Tomáš Veselý');
-  assert.equal(
-    await page.locator('meta[property="og:site_name"]').getAttribute('content'),
-    'Tomáš Veselý',
-  );
-  assert.equal(await page.locator('meta[property="og:locale"]').getAttribute('content'), 'en_US');
-  assert.equal(
-    await page.locator('meta[name="twitter:card"]').getAttribute('content'),
-    'summary_large_image',
-  );
-  assert.equal(
-    await page.locator('meta[name="twitter:image"]').getAttribute('content'),
-    image.href,
-  );
+  const meta = (selector) => page.locator(selector).getAttribute('content');
+  assert.equal(await meta('meta[name=author]'), 'Tomáš Veselý');
+  assert.equal(await meta('meta[property="og:site_name"]'), 'Tomáš Veselý');
+  assert.equal(await meta('meta[property="og:locale"]'), 'en_US');
+  assert.equal(await meta('meta[name="twitter:card"]'), 'summary_large_image');
+  assert.equal(await meta('meta[name="twitter:image"]'), image.href);
   for (const selector of [
     'link[rel=apple-touch-icon]',
     'link[rel=icon][type="image/png"]',
@@ -100,6 +92,7 @@ try {
     'https://www.linkedin.com/in/tomasveselycze',
   ]);
 
+  assert.ok((await page.locator('#about strong').count()) >= 4);
   await page.keyboard.press('Tab');
   assert.equal(await page.locator(':focus-visible').innerText(), 'Skip to content');
   await page.keyboard.press('Enter');
