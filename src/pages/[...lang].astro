@@ -58,13 +58,11 @@ const text = locales[lang];
         <ul role="list">
           {projects.map(({ id, name, url }) => (
             <li class="project">
-              <Icon name={id} />
               <h3>
                 <a href={url} aria-label={`${name} ${text.onGitHub}`} aria-describedby={id}>
-                  {name}
+                  {name} <Icon name="arrow" />
                 </a>
               </h3>
-              <Icon name="arrow" />
               <p id={id}>{text.summaries[id]}</p>
             </li>
           ))}
