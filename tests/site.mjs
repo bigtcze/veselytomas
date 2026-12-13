@@ -78,6 +78,8 @@ try {
   assert.ok(await page.locator('main:focus').count());
 
   for (const [width, height] of [
+    [2560, 1440],
+    [1920, 1080],
     [1440, 900],
     [768, 1024],
     [390, 844],
@@ -93,15 +95,20 @@ try {
     const header = await page.getByRole('banner').boundingBox();
     const main = await page.getByRole('main').boundingBox();
     assert.ok(
-      width === 1440 ? header.x + header.width <= main.x : header.y + header.height <= main.y,
+      width >= 1440 ? header.x + header.width <= main.x : header.y + header.height <= main.y,
       `Layout at ${width}px`,
     );
     const profiles = page.locator('.profiles');
     const social = await profiles.boundingBox();
     assert.equal(await profiles.getByRole('link').count(), 2);
     assert.equal((await profiles.innerText()).trim(), '');
-    if (width === 1440) {
+    if (width >= 1440) {
       assert.ok(Math.abs(height - social.y - social.height - 48) <= 2);
+      if (width >= 1920) {
+        const shell = await page.locator('.shell').boundingBox();
+        assert.ok(shell.width >= 1440 && shell.width <= 1536);
+        assert.ok(main.width >= 640 && main.width <= 720);
+      }
     } else {
       assert.ok(social.y + social.height <= main.y);
     }

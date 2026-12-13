@@ -77,12 +77,12 @@ a:focus-visible {
   color: var(--paper);
 }
 .shell {
-  max-width: 77rem;
+  max-width: 96rem;
   margin: 0 auto;
   padding: var(--top) var(--edge) 3rem;
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
-  column-gap: clamp(3rem, 7vw, 6rem);
+  column-gap: clamp(3rem, 7vw, 7rem);
   align-items: start;
 }
 .identity {
