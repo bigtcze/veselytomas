@@ -89,12 +89,22 @@ try {
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       `Overflow at ${width}px`,
     );
+    await page.evaluate(() => window.scrollTo(0, 0));
     const header = await page.getByRole('banner').boundingBox();
     const main = await page.getByRole('main').boundingBox();
     assert.ok(
       width === 1440 ? header.x + header.width <= main.x : header.y + header.height <= main.y,
       `Layout at ${width}px`,
     );
+    const profiles = page.locator('.profiles');
+    const social = await profiles.boundingBox();
+    assert.equal(await profiles.getByRole('link').count(), 2);
+    assert.equal((await profiles.innerText()).trim(), '');
+    if (width === 1440) {
+      assert.ok(Math.abs(height - social.y - social.height - 48) <= 2);
+    } else {
+      assert.ok(social.y + social.height <= main.y);
+    }
     const nav = page.getByRole('navigation');
     for (const [name, id] of [
       ['Open source', 'projects'],
