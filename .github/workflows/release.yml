@@ -18,7 +18,7 @@ jobs:
   build:
     # AutoController pushes the approved annotated tag under the owner's account.
     if: github.event.created && !github.event.deleted && github.actor == github.repository_owner
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 12
     permissions:
       contents: read
@@ -61,7 +61,7 @@ jobs:
 
   publish:
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     environment: production
     permissions:
