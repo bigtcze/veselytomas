@@ -42,9 +42,27 @@ try {
   assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), canonical);
   const image = new URL(await page.locator('meta[property="og:image"]').getAttribute('content'));
   assert.equal(image.origin, new URL(canonical).origin);
+  const meta = (selector) => page.locator(selector).getAttribute('content');
+  assert.equal(await meta('meta[name=author]'), 'Tomáš Veselý');
+  assert.equal(await meta('meta[property="og:site_name"]'), 'Tomáš Veselý');
+  assert.equal(await meta('meta[property="og:locale"]'), 'en_US');
+  assert.equal(await meta('meta[name="twitter:card"]'), 'summary_large_image');
+  assert.equal(await meta('meta[name="twitter:image"]'), image.href);
+  for (const selector of [
+    'link[rel=apple-touch-icon]',
+    'link[rel=icon][type="image/png"]',
+    'link[rel=icon][type="image/svg+xml"]',
+  ]) {
+    const href = await page.locator(selector).getAttribute('href');
+    assert.equal((await page.request.get(href)).status(), 200);
+  }
   assert.equal((await page.request.get(image.pathname)).status(), 200);
   const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
-  assert.deepEqual(graph['@graph'].map((node) => node['@type']).sort(), ['Person', 'WebSite']);
+  const types = graph['@graph'].map((node) => node['@type']).sort();
+  assert.deepEqual(types, ['Person', 'ProfilePage', 'WebSite']);
+  const person = graph['@graph'].find((node) => node['@type'] === 'Person');
+  const profilePage = graph['@graph'].find((node) => node['@type'] === 'ProfilePage');
+  assert.equal(profilePage.mainEntity['@id'], person['@id']);
   assert.ok(
     (await (await page.request.get('/sitemap.xml')).text()).includes(`<loc>${canonical}</loc>`),
   );
@@ -72,12 +90,15 @@ try {
     'https://www.linkedin.com/in/tomasveselycze',
   ]);
 
+  assert.ok((await page.locator('#about strong').count()) >= 4);
   await page.keyboard.press('Tab');
   assert.equal(await page.locator(':focus-visible').innerText(), 'Skip to content');
   await page.keyboard.press('Enter');
   assert.ok(await page.locator('main:focus').count());
 
   for (const [width, height] of [
+    [2560, 1440],
+    [1920, 1080],
     [1440, 900],
     [768, 1024],
     [390, 844],
@@ -89,12 +110,28 @@ try {
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       `Overflow at ${width}px`,
     );
+    await page.evaluate(() => window.scrollTo(0, 0));
     const header = await page.getByRole('banner').boundingBox();
     const main = await page.getByRole('main').boundingBox();
+    const desktop = width >= 1440;
     assert.ok(
-      width === 1440 ? header.x + header.width <= main.x : header.y + header.height <= main.y,
+      desktop ? header.x + header.width <= main.x : header.y + header.height <= main.y,
       `Layout at ${width}px`,
     );
+    const profiles = page.locator('.profiles');
+    const social = await profiles.boundingBox();
+    assert.equal(await profiles.getByRole('link').count(), 2);
+    assert.equal((await profiles.innerText()).trim(), '');
+    if (width >= 1440) {
+      assert.ok(Math.abs(height - social.y - social.height - 48) <= 2);
+      if (width >= 1920) {
+        const shell = await page.locator('.shell').boundingBox();
+        assert.ok(shell.width >= 1440 && shell.width <= 1536);
+        assert.ok(main.width >= 640 && main.width <= 720);
+      }
+    } else {
+      assert.ok(social.y + social.height <= main.y);
+    }
     const nav = page.getByRole('navigation');
     for (const [name, id] of [
       ['Open source', 'projects'],
