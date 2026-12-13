@@ -59,9 +59,18 @@ try {
     assert.equal(await link.getAttribute('href'), `https://github.com/${repo}`);
   }
   assert.equal(
-    await page.getByRole('contentinfo').getByRole('link').getAttribute('href'),
-    'https://github.com/bigtcze/veselytomas',
+    await page.getByRole('link', { name: 'LinkedIn', exact: true }).getAttribute('href'),
+    'https://www.linkedin.com/in/tomasveselycze',
   );
+  assert.equal(
+    await page.getByRole('link', { name: 'GitHub profile @bigtcze' }).getAttribute('href'),
+    'https://github.com/bigtcze',
+  );
+  assert.equal(await page.locator('a[href="https://github.com/bigtcze/veselytomas"]').count(), 0);
+  assert.deepEqual(graph['@graph'].find((node) => node['@type'] === 'Person').sameAs, [
+    'https://github.com/bigtcze',
+    'https://www.linkedin.com/in/tomasveselycze',
+  ]);
 
   await page.keyboard.press('Tab');
   assert.equal(await page.locator(':focus-visible').innerText(), 'Skip to content');

@@ -2,27 +2,29 @@ export const en = {
   role: 'Senior Infrastructure Engineer',
   also: '& Open-Source Creator',
   description:
-    'I’m Tomáš Veselý, a senior infrastructure engineer. I work with Windows, Linux and virtualization and build open-source software in my spare time.',
+    'Senior infrastructure engineer specializing in on-premises enterprise infrastructure, Linux, Windows Server, virtualization, storage and automation.',
   skip: 'Skip to content',
   nav: 'On this page',
   about: 'About',
   projects: 'Open source',
   profile: 'GitHub profile',
+  linkedin: 'LinkedIn',
   onGitHub: 'on GitHub',
-  source: 'View source',
   intro: [
-    'I’ve spent more than a decade designing, running and securing enterprise IT infrastructure. I work with Windows and Linux servers, virtualize workloads and automate changes with infrastructure as code.',
-    'I also run my own services at home. In my spare time I write open-source software for everyday problems, from monitoring disk health on my Proxmox hosts to keeping track of household chores.',
+    'I’m a Senior Infrastructure Engineer specializing in the design, implementation and operation of on-premises enterprise infrastructure, with extensive expertise in both Linux and Windows Server environments.',
+    'My work covers the entire infrastructure stack, from physical servers and enterprise storage to virtualization, backup and disaster recovery. My core technologies include VMware vSphere, vSAN and Proxmox VE.',
+    'I focus on infrastructure reliability, security, high availability, performance and observability. I use PowerShell, Ansible and Terraform to automate infrastructure operations and reduce unnecessary complexity.',
+    'Outside of my professional work, I maintain my own infrastructure and develop open-source software. I’m particularly interested in self-hosted solutions, infrastructure automation and building practical, reliable tools that solve real-world problems.',
   ],
   summaries: {
     autocontroller:
-      'Coordinates AI agents that write, test, review and merge code from a backlog of GitHub issues.',
+      'A self-hosted platform for autonomous software development. AutoController coordinates specialized AI agents through OpenCode to turn a GitHub backlog into implemented, tested and independently reviewed changes. It manages multiple repositories, recovers from stalled development, maintains dependencies and coordinates releases. The owner retains control of product direction and feature release approvals.',
     tendo:
-      'A self-hosted list for household tasks. See who’s responsible and when a recurring task was last done.',
+      'A self-hosted household management application for shared responsibilities, recurring tasks and the things a family needs to remember. Tendo keeps unfinished work visible, supports fixed or completion-based recurrence, and records who is responsible and when tasks were completed. It supports multiple households and offers a responsive interface in English and Czech without requiring an external service.',
     callharbor:
-      'Self-hosted AI calling. Start outbound calls and read transcripts in the web app or through MCP.',
+      'A self-hosted, multi-user platform designed for autonomous outbound AI phone calls. CallHarbor integrates Telnyx telephony with configurable AI voice profiles and provides an OAuth-protected MCP interface for authorized clients to request calls. Its web interface manages configuration, call history, transcripts and access policies. Live provider integration is still awaiting validation.',
     exporter:
-      'Collects Prometheus metrics for Proxmox VE nodes, virtual machines, containers and local hardware.',
+      'A Go-based Prometheus exporter combining Proxmox VE API metrics with local host hardware telemetry. It brings node, virtual machine, container and physical hardware monitoring together, including storage health and sensor data. Designed to run as a lightweight Linux service, it integrates with Prometheus and includes a Grafana dashboard.',
   },
   missing: {
     title: 'Page not found',

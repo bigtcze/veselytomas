@@ -2,7 +2,7 @@ import { en } from './en';
 
 export const author = 'Tomáš Veselý';
 export const profile = 'https://github.com/bigtcze';
-export const source = `${profile}/veselytomas`;
+export const linkedin = 'https://www.linkedin.com/in/tomasveselycze';
 
 export const projects = [
   { id: 'autocontroller', name: 'AutoController', url: `${profile}/autocontroller` },
