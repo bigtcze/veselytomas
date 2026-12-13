@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import latin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import latinExt from '@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2?url';
 import wordmark from '../assets/social.svg';
-import { author, home, languages, locales, profile, type Locale } from '../content';
+import { author, home, languages, linkedin, locales, profile, type Locale } from '../content';
 import '../styles/site.css';
 
 interface Props {
@@ -26,7 +26,7 @@ const schema = {
       name: author,
       jobTitle: text.role,
       url: canonical,
-      sameAs: [profile],
+      sameAs: [profile, linkedin],
     },
     {
       '@type': 'WebSite',

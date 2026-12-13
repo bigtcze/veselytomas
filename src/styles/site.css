@@ -144,8 +144,12 @@ nav a:focus-visible::before {
 .shell:has(#projects:target) a[href='#projects'] {
   color: var(--accent);
 }
-.profile,
-footer a {
+.profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+.profile {
   display: inline-flex;
   gap: 0.55rem;
   min-height: 2.75rem;
@@ -241,9 +245,6 @@ footer {
   color: var(--quiet);
   font-size: 0.8rem;
   margin-top: 3.2rem;
-}
-footer a {
-  gap: 0.3rem;
 }
 .missing {
   width: min(100% - 2 * var(--edge), 38rem);
