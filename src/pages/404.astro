@@ -1,0 +1,15 @@
+---
+import Page from '../components/Page.astro';
+import { defaultLocale, home, locales } from '../content';
+
+const { missing } = locales[defaultLocale];
+---
+
+<Page lang={defaultLocale} notFound>
+  <main class="missing">
+    <p>404</p>
+    <h1>{missing.title}</h1>
+    <p>{missing.message}</p>
+    <a href={home(defaultLocale)}>{missing.back}</a>
+  </main>
+</Page>

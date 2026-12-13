@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://veselytomas.com/sitemap.xml
