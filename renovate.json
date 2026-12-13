@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "automerge": false,
+  "prConcurrentLimit": 3,
+  "packageRules": [
+    {
+      "matchDatasources": ["node-version"],
+      "groupName": "Node.js LTS",
+      "versioning": "node",
+      "ignoreUnstable": true
+    }
+  ]
+}

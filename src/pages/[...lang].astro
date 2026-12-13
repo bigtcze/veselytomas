@@ -1,0 +1,83 @@
+---
+import Icon from '../components/Icon.astro';
+import Page from '../components/Page.astro';
+import GitHub from '../assets/github.svg';
+import {
+  author,
+  defaultLocale,
+  languages,
+  locales,
+  profile,
+  projects,
+  source,
+  type Locale,
+} from '../content';
+
+export function getStaticPaths() {
+  return languages.map((lang) => ({
+    params: { lang: lang === defaultLocale ? undefined : lang },
+    props: { lang },
+  }));
+}
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const text = locales[lang];
+---
+
+<Page lang={lang}>
+  <a class="skip" href="#content">
+    {text.skip}
+  </a>
+  <div class="shell">
+    <header class="identity">
+      <h1>{author}</h1>
+      <p class="role">
+        {text.role} <span>{text.also}</span>
+      </p>
+      <nav aria-label={text.nav}>
+        <a href="#about">{text.about}</a>
+        <a href="#projects">{text.projects}</a>
+      </nav>
+      <a class="profile" href={profile} aria-label={`${text.profile} @bigtcze`}>
+        <GitHub width="21" height="21" fill="currentColor" aria-hidden="true" />
+        @bigtcze <Icon name="arrow" />
+      </a>
+    </header>
+    <main id="content" tabindex="-1">
+      <section id="about" aria-labelledby="about-title">
+        <h2 id="about-title">{text.about}</h2>
+        {text.intro.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </section>
+      <section id="projects" aria-labelledby="projects-title">
+        <h2 id="projects-title">{text.projects}</h2>
+        <ul role="list">
+          {projects.map(({ id, name, url }) => (
+            <li class="project">
+              <Icon name={id} />
+              <h3>
+                <a href={url} aria-label={`${name} ${text.onGitHub}`} aria-describedby={id}>
+                  {name}
+                </a>
+              </h3>
+              <Icon name="arrow" />
+              <p id={id}>{text.summaries[id]}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+    <footer>
+      <span>
+        © {new Date().getUTCFullYear()} {author}
+      </span>
+      <a href={source}>
+        {text.source} <Icon name="arrow" />
+      </a>
+    </footer>
+  </div>
+</Page>

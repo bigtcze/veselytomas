@@ -1,0 +1,17 @@
+name: Verify site
+description: Check the source, build once and exercise the static output in Chromium
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .node-version
+        package-manager-cache: false
+    - run: npm ci
+      shell: bash
+    - run: npx --no-install playwright install --with-deps --only-shell chromium
+      shell: bash
+    - run: npm run verify
+      shell: bash
+      env:
+        ASTRO_TELEMETRY_DISABLED: '1'
