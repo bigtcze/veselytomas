@@ -4,7 +4,7 @@
 
 ## Linked issue
 
-<!-- Closes #…, or "None" for a Renovate pull request (see .agents/GUARDRAILS.md). -->
+<!-- Closes #…. Write "None" only for a version- or digest-only Renovate pull request (see .agents/GUARDRAILS.md). -->
 
 ## Verification
 

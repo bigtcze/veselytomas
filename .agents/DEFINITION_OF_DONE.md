@@ -1,6 +1,6 @@
 # Definition of done
 
-A manual change is tracked by an issue, which is its unit of work. A Renovate pull request without an issue is its own unit of work, and its description and checks stand in for the issue's acceptance criteria and scope (see [GUARDRAILS.md](GUARDRAILS.md#authorization)). A change is done when its acceptance criteria are met and the evidence below exists.
+The unit of work is the issue that authorizes the change, as [GUARDRAILS.md](GUARDRAILS.md#authorization) requires. A version- or digest-only Renovate pull request without an issue is its own unit of work, and its description and checks stand in for the issue's acceptance criteria and scope. A change is done when its acceptance criteria are met and the evidence below exists.
 
 ## Acceptance
 
