@@ -1,6 +1,6 @@
 # Working on veselytomas.com
 
-This is Tomáš Veselý’s personal website: a short, first-person introduction and a curated list of real open-source projects.
+This is Tomáš Veselý’s personal website. Maintain a short, first-person introduction and a curated list of real open-source projects.
 
 ## Reading map
 
@@ -40,4 +40,13 @@ mise run verify                               # check, production build and brow
 
 ## Releases
 
-AutoController coordinates releases. Do not post approval comments, push release tags, publish releases or deploy. Preserve the annotated tag notes, tested archive and production verification in [the release workflow](.github/workflows/release.yml). See [release operations](docs/releases.md) and [RELEASE_QUALITY.md](.agents/RELEASE_QUALITY.md).
+There is no manual release command. AutoController pushes the annotated `vX.Y.Z` tag, which starts [the release workflow](.github/workflows/release.yml). AutoController coordinates releases. Do not post approval comments, push release tags, publish releases or deploy. Preserve the annotated tag notes, tested archive and production verification.
+
+Read-only commands to inspect a release:
+
+```sh
+gh run list --repo bigtcze/veselytomas --workflow release.yml --limit 5
+gh release view <tag> --repo bigtcze/veselytomas --json tagName,isDraft,isPrerelease,assets
+```
+
+To check the checksum and attestation, follow [Verify a release](docs/releases.md#verify-a-release). See also [release operations](docs/releases.md) and [RELEASE_QUALITY.md](.agents/RELEASE_QUALITY.md).

@@ -29,7 +29,7 @@
 
 - Canonical origin: `https://veselytomas.com`. The homepage is `/` and sitemap and robots URLs are `/sitemap.xml` and `/robots.txt`.
 - Future languages are served at `/<code>/` and are listed in the sitemap and in `hreflang` alternates. The default language stays at `/`.
-- The production release archive is named `veselytomas-<tag>.tar.gz`, and each release also publishes `SHA256SUMS` (see [RELEASE_QUALITY.md](RELEASE_QUALITY.md)).
+- Each production release archive is named `veselytomas-<tag>.tar.gz`. Releases made by the workflow that writes checksums also publish `SHA256SUMS`; earlier releases have only the archive (see [RELEASE_QUALITY.md](RELEASE_QUALITY.md)).
 - Release tags match `vX.Y.Z` (stable SemVer); see [docs/releases.md](../docs/releases.md).
 - Project IDs and content keys in `src/content/` are stable: the summaries are looked up by project ID, and the project IDs are used as element IDs.
 

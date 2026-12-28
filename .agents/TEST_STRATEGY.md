@@ -2,16 +2,11 @@
 
 ## Commands
 
-Run from the repository root after `mise install` and `npm ci`:
+Setup, including the Playwright browser install and the `CHROME_PATH` fallback, is in [AGENTS.md](../AGENTS.md#verify-locally) and [CONTRIBUTING.md](../CONTRIBUTING.md). From the repository root:
 
-```sh
-npx playwright install --only-shell chromium   # once, and after Playwright upgrades
-mise run check                                 # Oxlint, Prettier check, strict Astro check; no browser
-mise run verify                                # check, production build and browser tests
-npm test                                       # browser tests against an existing dist/
-```
-
-`npm run verify` runs the same steps without mise. If browser downloads are restricted, set `CHROME_PATH` to a compatible local Chromium. The commands and setup are in [CONTRIBUTING.md](../CONTRIBUTING.md).
+- `mise run check`: lint, Prettier and strict Astro checks, without a browser.
+- `mise run verify`: `check`, the production build and the browser tests.
+- `npm test`: the browser tests against an existing `dist/`.
 
 ## What exists
 
@@ -38,6 +33,6 @@ Full suite: `mise run verify` passes on the PR head, and `required` passes on th
 ## Known gaps
 
 - The CI helper `.github/scripts/new-high-advisories.sh` has no committed automated tests. It is exercised only by the PR `security` job.
-- The release workflow (`release.yml`) has no automated tests and runs only on a version tag. Its evidence is the first real release.
+- The release workflow (`release.yml`) has no automated tests and runs only on a version tag, so its checks are exercised only by real releases.
 - The `dependency-audit.yml` schedule runs only on the default branch and is not covered by a PR check.
 - Automated checks cover part of WCAG 2.2 AA. Manual review of visual changes is required (see [CONTRIBUTING.md](../CONTRIBUTING.md)).

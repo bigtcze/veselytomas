@@ -6,7 +6,7 @@ Astro generates static HTML, CSS and local assets. The site ships no client-side
 
 ## Local development
 
-Use the Node.js version in [`.node-version`](.node-version) and its bundled npm. With [mise](https://mise.jdx.dev/), `mise install` provides that version.
+Use the Node.js LTS version in [`.node-version`](.node-version) and its bundled npm. With [mise](https://mise.jdx.dev/), `mise install` provides that version.
 
 ```sh
 mise install

@@ -4,7 +4,7 @@ Start from `main` and open a focused pull request. The [project contracts](.agen
 
 ## Verify a change
 
-The Node version comes from `.node-version`. With [mise](https://mise.jdx.dev/), `mise install` provides it, and `mise run` runs these tasks without a global Node. Without mise, use the version in `.node-version` directly.
+Use the Node version from `.node-version`. With [mise](https://mise.jdx.dev/), `mise install` provides it, and `mise run` runs these tasks without a global Node. Without mise, use that version directly.
 
 ```sh
 mise install
@@ -15,7 +15,7 @@ mise run verify
 
 Install the browser once and again after Playwright upgrades. On Linux, add `--with-deps` if system libraries are missing. If browser downloads are restricted, set `CHROME_PATH` to a compatible local Chromium executable.
 
-Tasks: `mise run check` runs the fast checks (Oxlint, Prettier and strict Astro checks) without a browser. `mise run verify` also runs the production build and the browser tests. `mise run format` applies formatting. `npm run verify` runs the same steps without mise. Use `npm test` to rerun the tests against an existing build. For visual changes, inspect a phone and a desktop viewport, keyboard focus, zoom and reduced motion. Automated checks only cover part of WCAG 2.2 AA.
+Tasks: `mise run check` runs the fast checks (Oxlint, Prettier and strict Astro checks) without a browser. `mise run verify` also runs the production build and the browser tests. `mise run format` (`npm run format`) applies formatting. `npm run verify` runs the same steps without mise. Use `npm test` to rerun the tests against an existing build. For visual changes, inspect a phone and a desktop viewport, keyboard focus, zoom and reduced motion. Automated checks only cover part of WCAG 2.2 AA.
 
 ## Content and languages
 

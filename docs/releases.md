@@ -29,6 +29,8 @@ The workflow checks main ancestry and successful push CI, repeats verification o
 
 ## Verify a release
 
+Releases made by the workflow that writes `SHA256SUMS` and the attestation publish both. Earlier releases (`v1.0.1` to `v1.1.1`) contain only the archive, and `v1.0.0` has a tag but no GitHub Release, so these steps do not apply to them.
+
 Download the archive and `SHA256SUMS` from the release, then check the checksum and the attestation. Replace `<tag>` with the release tag.
 
 ```sh
