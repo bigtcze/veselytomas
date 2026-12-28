@@ -3,13 +3,7 @@ description: Install pinned tools, check the source, build once and exercise the
 runs:
   using: composite
   steps:
-    # The sha256 input checks the mise binary against its published digest. mise then
-    # verifies the Node archive from .node-version against SHASUMS256.txt and its signature.
-    - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
-      with:
-        version: 2026.11.0
-        sha256: 71eb4f1b66b8bd69eb44cedcf0b22205859ea1ae2b2f557e48b35656079a94a9
-        cache: false
+    - uses: ./.github/actions/setup-mise
     - run: npm ci
       shell: bash
     - run: npx --no-install playwright install --with-deps --only-shell chromium
