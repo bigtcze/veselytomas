@@ -22,10 +22,10 @@ These rules apply to every change, whether made by a person or an automated agen
 
 ## Authorization
 
-- Changes to product, security or engineering contracts (the files in this directory, the root policy documents and the release procedure) require an explicit owner-authorized issue.
+- Changes to product, security or engineering contracts (the files in this directory, the root policy documents, and the behavior, permissions, gates or steps of the workflows and release procedure) require an explicit owner-authorized issue.
 - Product changes (copy, identity, contact details, biographical claims, new pages or languages) require owner approval as described in [CHARTER.md](CHARTER.md).
-- Manual dependency, lockfile, pin and tooling changes are tracked by an issue.
-- Renovate pull requests permitted by [renovate.json](../renovate.json) need no separate issue. They cover npm packages and the lockfile, `.node-version`, the SHA pins of GitHub Actions, and the mise version and checksum in `setup-mise`. They go through the same review and `required` check as any other change. A Renovate pull request that changes a contract, quality gate, permission or the release path needs an owner-authorized issue.
+- Manual dependency, lockfile, pin and tooling changes require an owner-authorized issue.
+- Renovate pull requests permitted by [renovate.json](../renovate.json) that only update versions or digests need no separate issue. This includes npm packages and the lockfile, `.node-version`, `mise` and action pins in any workflow (including `release.yml`), and the mise version and checksum in `setup-mise`. They go through the same review and `required` check. A Renovate pull request that changes behavior, permissions, gates, contracts or release steps needs an owner-authorized issue.
 - Commit `package-lock.json` with the dependency change that produced it.
 
 ## Evidence
