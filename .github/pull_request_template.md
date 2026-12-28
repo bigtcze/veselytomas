@@ -4,7 +4,7 @@
 
 ## Linked issue
 
-<!-- Closes #… -->
+<!-- Closes #…, or "None" for a Renovate pull request (see .agents/GUARDRAILS.md). -->
 
 ## Verification
 

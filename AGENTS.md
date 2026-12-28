@@ -36,7 +36,7 @@ mise run verify                               # check, production build and brow
 - Check project descriptions against their READMEs. Do not invent personal details, add contact channels or reuse the owner’s identity. Keep English at the root and expose only complete translations.
 - Keep tests focused on user-visible behavior. Commit the npm lockfile with dependency changes.
 - Keep GitHub Actions pinned to full SHAs. Renovate changes go through the same review and `required` check. Never expose deployment secrets to PR jobs.
-- Make the smallest change that meets the issue. Do not weaken a quality gate, change a contract or change a repository setting without an owner-authorized issue (see [GUARDRAILS.md](.agents/GUARDRAILS.md)).
+- Make the smallest change that meets its issue or Renovate update. Do not weaken a quality gate, change a contract or change a repository setting without an owner-authorized issue (see [GUARDRAILS.md](.agents/GUARDRAILS.md)).
 
 ## Releases
 

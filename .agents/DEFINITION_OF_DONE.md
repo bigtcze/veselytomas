@@ -1,6 +1,6 @@
 # Definition of done
 
-An issue is the unit of work. It is done when its acceptance criteria are met and the evidence below exists. The issue text and its linked PR define the criteria.
+A manual change is tracked by an issue, which is its unit of work. A Renovate pull request is its own unit of work (see [GUARDRAILS.md](GUARDRAILS.md#authorization)). A change is done when its acceptance criteria are met and the evidence below exists.
 
 ## Acceptance
 

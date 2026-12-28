@@ -4,7 +4,7 @@ These rules apply to every change, whether made by a person or an automated agen
 
 ## Reviewable changes
 
-- Work from an issue, on a branch from `main`, and open a focused pull request. The PR template asks for scope, linked issue, verification, risk and known limitations; fill them in.
+- Open a focused pull request on a branch from `main`. A manual change starts from an issue. Renovate pull requests need no issue (see [Authorization](#authorization)). The PR template asks for scope, linked issue, verification, risk and known limitations; fill them in.
 - Keep each PR to one reviewable concern. Do not mix unrelated refactors, content and tooling.
 - Do not merge a PR without review. Do not mark a draft ready on behalf of someone else.
 
@@ -24,7 +24,9 @@ These rules apply to every change, whether made by a person or an automated agen
 
 - Changes to product, security or engineering contracts (the files in this directory, the root policy documents and the release procedure) require an explicit owner-authorized issue.
 - Product changes (copy, identity, contact details, biographical claims, new pages or languages) require owner approval as described in [CHARTER.md](CHARTER.md).
-- Lock manifests (`package-lock.json`) change only within an authorized issue. Commit the lockfile with the dependency change that produced it.
+- Manual dependency, lockfile, pin and tooling changes are tracked by an issue.
+- Renovate pull requests permitted by [renovate.json](../renovate.json) need no separate issue. They cover npm packages and the lockfile, `.node-version`, the SHA pins of GitHub Actions, and the mise version and checksum in `setup-mise`. They go through the same review and `required` check as any other change. A Renovate pull request that changes a contract, quality gate, permission or the release path needs an owner-authorized issue.
+- Commit `package-lock.json` with the dependency change that produced it.
 
 ## Evidence
 
