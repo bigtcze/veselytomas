@@ -30,12 +30,12 @@ The site has no user input, accounts, forms or server-side code, so the runtime 
 
 - **Docker images**: not applicable. The repository builds no container images.
 - **Dependency review action and dependency graph**: not usable. Vulnerability alerts and the dependency graph are disabled in repository settings (the API returns 404). The PR check compares `npm audit` results between base and head instead.
-- **Scheduled audit**: `dependency-audit.yml` runs `npm audit --audit-level=high` weekly on `main`. It is not part of `required`. It fails while the inherited high advisories below exist, so it stays red until [issue #19](https://github.com/bigtcze/veselytomas/issues/19) is resolved.
+- **Scheduled audit**: `dependency-audit.yml` runs `npm audit --package-lock-only --audit-level=high` weekly on `main`. It is not part of `required`. It fails on any high or critical advisory in the locked tree.
 - **Playwright browser download**: the Chromium download has no publisher checksum. Its version is pinned through the `playwright` package in the lockfile.
 - **apt packages**: `playwright install --with-deps` installs system packages that are not pinned.
 - **CodeQL bundle**: the pinned CodeQL action uses the CodeQL CLI bundle from the runner image toolcache or downloads it itself. Neither is checksum-verified by this repository.
 - **Fork pull requests**: they receive a read-only token, so the CodeQL upload in the `security` job is expected to fail, which makes `required` fail. This expectation is not verified. The gate fails closed.
 - **Immutable releases**: not enabled. This is an owner setting.
 - **Tag rulesets**: "Release tag creation" restricts `v*` tags and has a bypass for one repository role (actor ID 5). "Release tag immutability" blocks deletion and updates of `v*` tags with no bypass. The release process assumes only the owner account creates tags; see [docs/releases.md](../docs/releases.md).
-- **Inherited high advisories**: `npm audit` reports high advisories through `astro` → `svgo` → `css-select` → `domutils`. The site ships no runtime code from these packages; they are used at build time. Tracked in [issue #19](https://github.com/bigtcze/veselytomas/issues/19) until resolved.
+- **Inherited high advisories**: `astro` → `svgo` → `css-select` → `domutils` had high advisories in `domutils` 3.x. No upstream Astro or svgo release fixed them, so `package.json` overrides `svgo`'s `css-select` to 7.0.0, which uses `domutils` 4.x (see [issue #19](https://github.com/bigtcze/veselytomas/issues/19)). Astro runs svgo only when `experimental.svgOptimizer` is set, and this site does not set it. The packages are build-time only and do not ship to visitors. Remove the `css-select` override when an Astro or svgo release depends on a non-vulnerable `css-select` and `npm audit --audit-level=high` still passes without it.
 - **Not required**: gitleaks or any other secret scanner beyond GitHub's built-in scanning.
