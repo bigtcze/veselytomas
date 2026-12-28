@@ -1,0 +1,27 @@
+name: dependency-audit
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  npm-audit:
+    # Existing advisories are reported on a schedule only, so they never block unrelated PRs.
+    # Not part of `required`.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          version: 2026.11.0
+          sha256: 71eb4f1b66b8bd69eb44cedcf0b22205859ea1ae2b2f557e48b35656079a94a9
+          cache: false
+      - run: npm ci --ignore-scripts
+      - name: Fail on high or critical advisories in the locked dependency tree
+        run: npm audit --audit-level=high

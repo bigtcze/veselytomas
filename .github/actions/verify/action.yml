@@ -1,17 +1,20 @@
 name: Verify site
-description: Check the source, build once and exercise the static output in Chromium
+description: Install pinned tools, check the source, build once and exercise the static output in Chromium
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+    # The sha256 input checks the mise binary against its published digest. mise then
+    # verifies the Node archive from .node-version against SHASUMS256.txt and its signature.
+    - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
       with:
-        node-version-file: .node-version
-        package-manager-cache: false
+        version: 2026.11.0
+        sha256: 71eb4f1b66b8bd69eb44cedcf0b22205859ea1ae2b2f557e48b35656079a94a9
+        cache: false
     - run: npm ci
       shell: bash
     - run: npx --no-install playwright install --with-deps --only-shell chromium
       shell: bash
-    - run: npm run verify
+    - run: mise run verify
       shell: bash
       env:
         ASTRO_TELEMETRY_DISABLED: '1'

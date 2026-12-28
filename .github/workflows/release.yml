@@ -48,39 +48,83 @@ jobs:
           test "$result" = success
 
       - uses: ./.github/actions/verify
-      - name: Archive the tested build
-        run: tar -czf "$RUNNER_TEMP/$ARCHIVE" -C dist .
+      - name: Archive the tested build and write its checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -czf "$RUNNER_TEMP/$ARCHIVE" -C dist .
+          (cd "$RUNNER_TEMP" && sha256sum "$ARCHIVE" > SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site-${{ env.TAG }}
           path: |
             ${{ runner.temp }}/${{ env.ARCHIVE }}
+            ${{ runner.temp }}/SHA256SUMS
             ${{ runner.temp }}/notes.md
           if-no-files-found: error
           retention-days: 7
 
-  publish:
+  # Attests the archive from the build job. This job runs no repository code, so only it gets
+  # id-token and attestations write permissions.
+  attest:
     needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-${{ env.TAG }}
+          path: ${{ runner.temp }}/release
+      - name: Check the archive against its checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/release"
+          sha256sum -c SHA256SUMS
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/release/${{ env.ARCHIVE }}
+
+  publish:
+    needs: [build, attest]
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     environment: production
     permissions:
       contents: write
+      attestations: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # The sha256 input checks the mise binary. mise then verifies the Node archive from .node-version.
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
-          node-version-file: .node-version
-          package-manager-cache: false
+          version: 2026.11.0
+          sha256: 71eb4f1b66b8bd69eb44cedcf0b22205859ea1ae2b2f557e48b35656079a94a9
+          cache: false
       - name: Install locked Wrangler without running lifecycle scripts
         run: npm ci --ignore-scripts
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site-${{ env.TAG }}
           path: ${{ runner.temp }}/release
+      - name: Check the checksum and provenance of the archive before deploying
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/release"
+          sha256sum -c SHA256SUMS
+          gh attestation verify "$ARCHIVE" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+            --source-ref "$GITHUB_REF" --deny-self-hosted-runners
 
       - name: Refuse moved tags, existing releases, prereleases and superseded builds
         shell: bash
@@ -136,6 +180,6 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/release"
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" \
-            --notes-file notes.md "$ARCHIVE"
+            --notes-file notes.md "$ARCHIVE" SHA256SUMS
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,assets |
-            jq -e --arg file "$ARCHIVE" '(.isDraft or .isPrerelease) == false and any(.assets[]; .name == $file and .size > 0)'
+            jq -e --arg file "$ARCHIVE" '(.isDraft or .isPrerelease) == false and any(.assets[]; .name == $file and .size > 0) and any(.assets[]; .name == "SHA256SUMS" and .size > 0)'
