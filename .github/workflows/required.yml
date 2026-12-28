@@ -15,22 +15,86 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/verify
 
+  security:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: ./.github/actions/setup-mise
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: javascript-typescript,actions
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      - name: Block new serious code scanning alerts
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Alerts are repository-level objects; `number` identifies one across refs.
+          # An empty main baseline (no analysis yet) counts as no known alerts, so every serious PR alert is new.
+          # Serious means rule.severity "error" OR security_severity_level high/critical, checked independently.
+          alerts() { gh api --paginate "repos/$GITHUB_REPOSITORY/code-scanning/alerts?ref=$1&state=open&per_page=100" | jq -s 'add // []'; }
+          alerts "$GITHUB_REF" > "$RUNNER_TEMP/pr.json"
+          alerts refs/heads/main > "$RUNNER_TEMP/main.json"
+          new=$(jq -n --slurpfile pr "$RUNNER_TEMP/pr.json" --slurpfile main "$RUNNER_TEMP/main.json" '
+            ($main[0] | map(.number)) as $known
+            | [$pr[0][]
+               | select((.number as $n | $known | index($n) | not)
+                 and ((.rule.severity == "error") or (.rule.security_severity_level | IN("high", "critical"))))
+               | .number]')
+          if [ "$new" != "[]" ]; then
+            echo "::error::New serious code scanning alerts on this PR, by number: $new"
+            exit 1
+          fi
+      - name: Audit base and head dependencies with the pinned Node
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          BASE_REF: HEAD^1
+        run: |
+          set -euo pipefail
+          # On a pull_request merge commit, HEAD^1 is the base branch tip and HEAD is the merge.
+          work=$RUNNER_TEMP/audit
+          mkdir -p "$work/base" "$work/head"
+          git show "$BASE_REF:package.json" > "$work/base/package.json"
+          git show "$BASE_REF:package-lock.json" > "$work/base/package-lock.json"
+          cp package.json package-lock.json "$work/head/"
+          # npm audit exits non-zero when advisories exist, so its status is not an error here.
+          # The comparison script checks each report and fails on a missing or failed report.
+          for side in base head; do
+            (cd "$work/$side" && npm audit --package-lock-only --json > audit.json 2> audit.err) || true
+            if [ ! -s "$work/$side/audit.json" ]; then
+              cat "$work/$side/audit.err" >&2
+              exit 1
+            fi
+          done
+          bash .github/scripts/new-high-advisories.sh "$work/base/audit.json" "$work/head/audit.json"
+
   required:
     name: required
-    needs: verify
+    needs: [verify, security]
     if: always()
     runs-on: ubuntu-26.04
     permissions: {}
     timeout-minutes: 2
     steps:
-      - name: Require successful verification
+      - name: Require successful verification and security checks
         env:
-          RESULT: ${{ needs.verify.result }}
-        run: test "$RESULT" = success
+          VERIFY: ${{ needs.verify.result }}
+          SECURITY: ${{ needs.security.result }}
+        run: test "$VERIFY" = success && test "$SECURITY" = success

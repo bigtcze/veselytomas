@@ -1,0 +1,28 @@
+# Node comes from .node-version (the authoritative source) through mise's
+# idiomatic version file support. mise verifies the Node archive against the
+# release SHASUMS256.txt and its OpenPGP signature before installing it.
+[settings]
+idiomatic_version_file_enable_tools = ["node"]
+
+# Tasks only delegate to the npm scripts in package.json. Run `npm ci` first.
+
+[tasks.format]
+description = "Apply Prettier formatting"
+run = "npm run format"
+
+[tasks."format:check"]
+description = "Check Prettier formatting without changing files"
+run = "npm run format:check"
+
+[tasks.lint]
+description = "Run Oxlint"
+run = "npm run lint"
+
+[tasks.check]
+description = "Fast deterministic checks without the browser"
+depends = ["lint", "format:check"]
+run = "npm run typecheck"
+
+[tasks.verify]
+description = "Full verification: lint, format, typecheck, build and browser tests"
+run = "npm run verify"
