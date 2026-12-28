@@ -1,6 +1,6 @@
 # Contributing
 
-Start from `main` and open a focused pull request. Keep copy, code, documentation and commit messages in English. Verify project claims against the linked repositories. Ask the owner before adding contact information, a photograph or a new biographical claim.
+Start from `main` and open a focused pull request. The [project contracts](.agents/CHARTER.md) set the rules for review, quality gates and definition of done. Keep copy, code, documentation and commit messages in English. Verify project claims against the linked repositories. Ask the owner before adding contact information, a photograph or a new biographical claim.
 
 ## Verify a change
 

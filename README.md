@@ -21,6 +21,7 @@ Open [localhost:4321](http://localhost:4321). Run `npm run build` for `dist/` an
 - [Contributing](CONTRIBUTING.md) covers verification, content and languages.
 - [Releases](docs/releases.md) covers Cloudflare Pages, AutoController and recovery. A push to `main` only runs checks.
 - [Security](SECURITY.md) explains how to report a problem.
+- [Project contracts](.agents/CHARTER.md) define scope, architecture, guardrails and quality standards. [AGENTS.md](AGENTS.md) is the entry point.
 
 ## Reuse
 
