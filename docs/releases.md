@@ -25,7 +25,22 @@ AutoController selects a SemVer candidate and checks the exact main commit. For 
 
 AutoController pushes an annotated tag. Its message starts with `# <tag>` and carries the generated Markdown sections, PR references and compare link when there is a previous release. The workflow preserves this message as the GitHub Release body.
 
-The workflow checks main ancestry and successful push CI, repeats verification on the tagged commit, and archives `dist/` as `veselytomas-<tag>.tar.gz`. The production job extracts that archive and uploads the same files through Wrangler. It checks the production commit in the Pages API and the HTML served over HTTPS. Only then does it publish the GitHub Release and verify the asset. AutoController checks the published release. No second workflow or manual upload is needed.
+The workflow checks main ancestry and successful push CI, repeats verification on the tagged commit, and archives `dist/` as `veselytomas-<tag>.tar.gz`. It writes `SHA256SUMS` for that archive and creates a build provenance attestation before any deployment. The production job checks the checksum and attestation, extracts the archive and uploads the same files through Wrangler. It checks the production commit in the Pages API and the HTML served over HTTPS. Only then does it publish the GitHub Release with the archive and `SHA256SUMS`, and verify the assets. AutoController checks the published release. No second workflow or manual upload is needed.
+
+## Verify a release
+
+Releases made by the workflow that writes `SHA256SUMS` and the attestation publish both. Earlier releases (`v1.0.1` to `v1.1.1`) contain only the archive, and `v1.0.0` has a tag but no GitHub Release, so these steps do not apply to them.
+
+Download the archive and `SHA256SUMS` from the release, then check the checksum and the attestation. Replace `<tag>` with the release tag.
+
+```sh
+sha256sum -c SHA256SUMS
+gh attestation verify veselytomas-<tag>.tar.gz --repo bigtcze/veselytomas \
+  --signer-workflow bigtcze/veselytomas/.github/workflows/release.yml \
+  --source-ref refs/tags/<tag>
+```
+
+The attestation proves that this archive was built by `release.yml` from the tagged commit. The checksum confirms the file matches what was attested.
 
 ## Failure and rollback
 

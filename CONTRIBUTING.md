@@ -1,19 +1,21 @@
 # Contributing
 
-Start from `main` and open a focused pull request. Keep copy, code, documentation and commit messages in English. Verify project claims against the linked repositories. Ask the owner before adding contact information, a photograph or a new biographical claim.
+Start from `main` and open a focused pull request. The [project contracts](.agents/CHARTER.md) set the rules for review, quality gates and definition of done. Keep copy, code, documentation and commit messages in English. Verify project claims against the linked repositories. Ask the owner before adding contact information, a photograph or a new biographical claim.
 
 ## Verify a change
 
-Use the Node version from `.node-version`. After `npm ci`, install the matching browser once and again after Playwright upgrades.
+Use the Node version from `.node-version`. With [mise](https://mise.jdx.dev/), `mise install` provides it, and `mise run` runs these tasks without a global Node. Without mise, use that version directly.
 
 ```sh
+mise install
+npm ci
 npx playwright install --only-shell chromium
-npm run verify
+mise run verify
 ```
 
-On Linux, add `--with-deps` if system libraries are missing. If browser downloads are restricted, set `CHROME_PATH` to a compatible local Chromium executable.
+Install the browser once and again after Playwright upgrades. On Linux, add `--with-deps` if system libraries are missing. If browser downloads are restricted, set `CHROME_PATH` to a compatible local Chromium executable.
 
-`verify` runs Oxlint, Prettier, strict Astro checks, a production build and the browser tests. Use `npm run format` to apply formatting. Use `npm test` to rerun the tests against an existing build. For visual changes, inspect a phone and a desktop viewport, keyboard focus, zoom and reduced motion. Automated checks only cover part of WCAG 2.2 AA.
+Tasks: `mise run check` runs the fast checks (Oxlint, Prettier and strict Astro checks) without a browser. `mise run verify` also runs the production build and the browser tests. `mise run format` (`npm run format`) applies formatting. `npm run verify` runs the same steps without mise. Use `npm test` to rerun the tests against an existing build. For visual changes, inspect a phone and a desktop viewport, keyboard focus, zoom and reduced motion. Automated checks only cover part of WCAG 2.2 AA.
 
 ## Content and languages
 
