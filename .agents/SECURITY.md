@@ -33,7 +33,7 @@ The site has no user input, accounts, forms or server-side code, so the runtime 
 - **Scheduled audit**: `dependency-audit.yml` runs `npm audit --audit-level=high` weekly on `main`. It is not part of `required`. It fails while the inherited high advisories below exist, so it stays red until [issue #19](https://github.com/bigtcze/veselytomas/issues/19) is resolved.
 - **Playwright browser download**: the Chromium download has no publisher checksum. Its version is pinned through the `playwright` package in the lockfile.
 - **apt packages**: `playwright install --with-deps` installs system packages that are not pinned.
-- **CodeQL bundle**: the CodeQL action downloads its analysis bundle as managed by the pinned action. This repository has not verified that bundle's checksum.
+- **CodeQL bundle**: the pinned CodeQL action uses the CodeQL CLI bundle from the runner image toolcache or downloads it itself. Neither is checksum-verified by this repository.
 - **Fork pull requests**: they receive a read-only token, so the CodeQL upload in the `security` job is expected to fail, which makes `required` fail. This expectation is not verified. The gate fails closed.
 - **Immutable releases**: not enabled. This is an owner setting.
 - **Tag rulesets**: "Release tag creation" restricts `v*` tags and has a bypass for one repository role (actor ID 5). "Release tag immutability" blocks deletion and updates of `v*` tags with no bypass. The release process assumes only the owner account creates tags; see [docs/releases.md](../docs/releases.md).
