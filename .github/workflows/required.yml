@@ -46,28 +46,17 @@ jobs:
         run: |
           set -euo pipefail
           # Alerts are repository-level objects; `number` identifies one across refs.
-          # The only tolerated failure is main having no analysis yet, on the first run.
-          # Open alerts for one ref, as {number, rule, severity, path} objects.
-          alerts() {
-            local ref=$1 out=$2 missing_ok=$3
-            if gh api --paginate "repos/$GITHUB_REPOSITORY/code-scanning/alerts?ref=$ref&state=open&per_page=100" \
-              > "$out.raw" 2> "$out.err"; then
-              jq -s 'add // [] | map({number, rule: .rule.id, severity: (.rule.security_severity_level // .rule.severity), path: .most_recent_instance.location.path})' "$out.raw" > "$out"
-            elif [ "$missing_ok" = yes ] && grep -q 'no analysis found' "$out.err"; then
-              echo '[]' > "$out"
-            else
-              cat "$out.err" >&2
-              exit 1
-            fi
-          }
-          alerts "$GITHUB_REF" "$RUNNER_TEMP/pr.json" no
-          alerts refs/heads/main "$RUNNER_TEMP/main.json" yes
-          # A serious alert is error severity or security severity high/critical. Its number is new when main does not have it.
-          new=$(jq -n --slurpfile pr "$RUNNER_TEMP/pr.json" --slurpfile base "$RUNNER_TEMP/main.json" '
-            ($base[0] | map(.number)) as $known
-            | [$pr[0][] | select((.number as $n | $known | index($n) | not)
-                and (.severity | IN("error", "high", "critical")))]
-            | map(.number)')
+          # An empty main baseline (no analysis yet) counts as no known alerts, so every serious PR alert is new.
+          # Serious means rule.severity "error" OR security_severity_level high/critical, checked independently.
+          alerts() { gh api --paginate "repos/$GITHUB_REPOSITORY/code-scanning/alerts?ref=$1&state=open&per_page=100" | jq -s 'add // []'; }
+          alerts "$GITHUB_REF" > "$RUNNER_TEMP/pr.json"
+          alerts refs/heads/main > "$RUNNER_TEMP/main.json"
+          new=$(jq -n --slurpfile pr "$RUNNER_TEMP/pr.json" --slurpfile main "$RUNNER_TEMP/main.json" '
+            ($main[0] | map(.number)) as $known
+            | [$pr[0][]
+               | select((.number as $n | $known | index($n) | not)
+                 and ((.rule.severity == "error") or (.rule.security_severity_level | IN("high", "critical"))))
+               | .number]')
           if [ "$new" != "[]" ]; then
             echo "::error::New serious code scanning alerts on this PR, by number: $new"
             exit 1

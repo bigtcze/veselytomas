@@ -18,6 +18,5 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-mise
-      - run: npm ci --ignore-scripts
       - name: Fail on high or critical advisories in the locked dependency tree
-        run: npm audit --audit-level=high
+        run: npm audit --package-lock-only --audit-level=high

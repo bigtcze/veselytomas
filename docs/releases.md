@@ -29,7 +29,7 @@ The workflow checks main ancestry and successful push CI, repeats verification o
 
 ## Verify a release
 
-Download the archive and `SHA256SUMS` from the release, then check the checksum and the attestation. Replace `<owner>/<repo>` and `<tag>` with the project and release tag.
+Download the archive and `SHA256SUMS` from the release, then check the checksum and the attestation. Replace `<tag>` with the release tag.
 
 ```sh
 sha256sum -c SHA256SUMS
