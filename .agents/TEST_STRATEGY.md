@@ -6,13 +6,14 @@ Setup, including the Playwright browser install and the `CHROME_PATH` fallback, 
 
 - `mise run check`: lint, Prettier and strict Astro checks, without a browser.
 - `mise run verify`: `check`, the production build and the browser tests.
-- `npm test`: the browser tests against an existing `dist/`.
+- `npm test`: the release-notes script tests, then the browser tests against an existing `dist/`.
 
 ## What exists
 
 - **Static checks**: Oxlint (`src`, `tests`, `astro.config.ts`, with `--deny-warnings`), Prettier over the repository, and `astro check` in strict TypeScript.
 - **Browser tests** (`tests/site.mjs`): run against the Astro preview of the production build in headless Chromium. They cover the homepage title, metadata, canonical and Open Graph URLs, icons, JSON-LD, sitemap and robots entries, project link targets, keyboard skip link, overflow and layout at six viewports from 320 to 2560 px, in-page navigation, axe-core WCAG 2.2 AA checks at 1440 and 320 px and on the 404 page, the 404 response, and a failure on any request outside the origin or page error.
-- There is no separate unit-test layer. The site has no runtime logic beyond static generation, and the browser tests exercise the built output. This is intentional for a site this size.
+- **Release-notes script** (`tests/release-notes.mjs`, `node:test`): runs `.github/scripts/check-release-notes.sh` on inline notes. It covers accepted v1.3.0-style and standard headings, and rejected tag lines, missing sections and a missing file. It needs no network or build.
+- There is no other unit-test layer. The site has no runtime logic beyond static generation, and the browser tests exercise the built output. This is intentional for a site this size.
 
 ## Principles
 
@@ -35,6 +36,6 @@ Full suite: `mise run verify` passes on the PR head, and `required` passes on th
 ## Known gaps
 
 - The CI helper `.github/scripts/new-high-advisories.sh` has no committed automated tests. It is exercised only by the PR `security` job.
-- The release workflow (`release.yml`) has no automated tests and runs only on a version tag, so its checks are exercised only by real releases.
+- The release workflow (`release.yml`) has no automated tests except its release-notes check script, and it runs only on a version tag, so its other checks are exercised only by real releases.
 - The `dependency-audit.yml` schedule runs only on the default branch and is not covered by a PR check.
 - Automated checks cover part of WCAG 2.2 AA. Manual review of visual changes is required (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
