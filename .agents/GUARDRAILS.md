@@ -25,7 +25,7 @@ These rules apply to every change, whether made by a person or an automated agen
 - Changes to product, security or engineering contracts (the files in this directory, the root policy documents, and the behavior, permissions, gates or steps of the workflows and release procedure) require an explicit owner-authorized issue.
 - Product changes (copy, identity, contact details, biographical claims, new pages or languages) require owner approval as described in [CHARTER.md](CHARTER.md).
 - Manual dependency, lockfile, pin and tooling changes require an owner-authorized issue.
-- Renovate pull requests permitted by [renovate.json](../renovate.json) that only update versions or digests need no separate issue. This includes npm packages and the lockfile, `.node-version`, `mise` and action pins in any workflow (including `release.yml`), and the mise version and checksum in `setup-mise`. They go through the same review and `required` check. A Renovate pull request that changes behavior, permissions, gates, contracts or release steps needs an owner-authorized issue.
+- Renovate pull requests permitted by [renovate.json](../renovate.json) that only update versions or digests need no separate issue. This includes npm packages and the lockfile, `.node-version`, `mise` and action pins in any workflow (including `release.yml`), the mise version and checksum in `setup-mise`, and the Playwright image digest in `.github/actions/verify/Dockerfile`. They go through the same review and `required` check. A Renovate pull request that changes behavior, permissions, gates, contracts or release steps needs an owner-authorized issue.
 - Commit `package-lock.json` with the dependency change that produced it.
 
 ## Evidence
@@ -41,5 +41,5 @@ These rules apply to every change, whether made by a person or an automated agen
 ## Commits
 
 - Commit with `git commit -s`, using the configured operator identity. Never set a sign-off or author for another person.
-- Squash and merge commits keep the sign-offs already present in the commits they contain. Do not strip them.
+- Squash and merge commits keep the existing sign-offs of the commits they contain, in order, and add the operator's. Rebase merges keep the commits' own sign-offs and add none. Never add another person's sign-off, and never rewrite pushed history to add one.
 - Commit messages and documentation are in English.

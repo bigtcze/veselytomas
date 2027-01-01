@@ -14,7 +14,7 @@ The unit of work is the issue that authorizes the change, as [GUARDRAILS.md](GUA
 - **Content and copy**: `mise run check`, plus the viewport and keyboard checks in [CONTRIBUTING.md](../CONTRIBUTING.md) for visible changes.
 - **Build, metadata, routing, headers or dependencies**: `mise run verify` on the PR head.
 - **Release, workflow or security changes**: the same plus an explanation of the risk and rollback in the PR. Workflow changes must keep the existing gates and permissions.
-- **Bug fixes**: a regression test where the bug is observable in the built site or the scripts (see [TEST_STRATEGY.md](TEST_STRATEGY.md)).
+- **Bug fixes**: where the bug is observable in the built site or the scripts, behavioral regression coverage of the reported failure, judged against the acceptance criteria (see [TEST_STRATEGY.md](TEST_STRATEGY.md)).
 - **Docs and compatibility**: updated links and documents, and the compatibility notes in [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) and [ARCHITECTURE.md](ARCHITECTURE.md) when behaviour or interfaces change.
 
 ## Review and merge

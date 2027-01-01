@@ -11,6 +11,7 @@ The smallest maintainable change that meets the requirement is the target. Prefe
 - **Error handling**: the site has no runtime error paths. Build-time failures must stop the build; do not add fallbacks that hide missing content or assets.
 - **Dependencies**: add a dependency only when the existing platform cannot do the job. Keep the lockfile in the same change.
 - **Speculative abstractions**: do not add generic helpers, config options, plugin points or locale machinery beyond what the current content needs.
+- **Reuse**: reuse established tools and interfaces (Astro, Prettier, Oxlint, mise, npm, GitHub Actions) before adding a custom mechanism. Do not add a parallel implementation or new infrastructure without demonstrated need.
 
 ## Static analysis and formatting
 
@@ -18,6 +19,7 @@ The smallest maintainable change that meets the requirement is the target. Prefe
 - **Astro check** (`npm run typecheck`) for Astro and TypeScript diagnostics.
 - **Prettier** (`npm run format:check`) with `prettier-plugin-astro`, print width 100 and single quotes. The style comes from `.prettierrc.json`, and `.editorconfig` sets the file-level rules.
 - **CodeQL** (`javascript-typescript` and `actions`) runs in `required`, and blocks new serious PR alerts.
+- **Known gaps, by reason**: the shell helper `.github/scripts/new-high-advisories.sh` has no shell formatter or linter, the plain-JavaScript browser test `tests/site.mjs` has no type check, because `tsconfig.json` covers only `src` and `astro.config.ts`, and `.github/actions/verify/Dockerfile` has no formatter or linter because it is a single `FROM` line. The test is linted by Oxlint and formatted by Prettier. Adding a shell tool or a JavaScript type check would be new infrastructure without demonstrated need.
 
 ## Compatibility
 
