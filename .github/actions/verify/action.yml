@@ -1,14 +1,28 @@
 name: Verify site
-description: Install pinned tools, check the source, build once and exercise the static output in Chromium
+description: Install pinned tools on the runner, then check, build and test the site in the pinned Playwright image
 runs:
   using: composite
   steps:
     - uses: ./.github/actions/setup-mise
     - run: npm ci
       shell: bash
-    - run: npx --no-install playwright install --with-deps --only-shell chromium
+    - name: Run npm run verify in the pinned Playwright image
       shell: bash
-    - run: mise run verify
-      shell: bash
-      env:
-        ASTRO_TELEMETRY_DISABLED: '1'
+      run: |
+        set -euo pipefail
+        # The Node that runs the checks is the runner's pinned mise install, mounted read-only and first
+        # on PATH, so the image's own Node is never used. The workspace is mounted so dist/ stays on the
+        # runner for the release archive. The tests use loopback only, so the container has no network.
+        image=$(docker build --quiet "$GITHUB_ACTION_PATH")
+        node_dir=$(mise where node)
+        home=$(mktemp -d "$RUNNER_TEMP/verify-home.XXXXXX")
+        docker run --rm --init --ipc=host --network=none \
+          --user "$(id -u):$(id -g)" \
+          -e HOME=/home/verify \
+          -e ASTRO_TELEMETRY_DISABLED=1 \
+          -e PATH=/opt/node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+          -v "$node_dir:/opt/node:ro" \
+          -v "$home:/home/verify" \
+          -v "$GITHUB_WORKSPACE:/workspace" \
+          -w /workspace \
+          "$image" npm run verify

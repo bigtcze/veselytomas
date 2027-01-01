@@ -41,6 +41,6 @@ There is no database, server state, cookie or local storage. The site is the set
 
 ## Constraints
 
-- Node version comes from `.node-version`. Tooling is pinned through `mise.toml` and the lockfile.
+- Node version comes from `.node-version`. Tooling is pinned through `mise.toml`, the lockfile and the CI Playwright image digest (see [SECURITY.md](SECURITY.md)).
 - Output is static: no server-side rendering or runtime data.
 - The browser tests check layout at 320, 390, 768, 1440, 1920 and 2560 px wide viewports.

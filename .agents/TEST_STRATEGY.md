@@ -21,14 +21,16 @@ Setup, including the Playwright browser install and the `CHROME_PATH` fallback, 
 - **Risk-proportionate**: small content edits need `check` and the affected viewport checks. Changes to build, headers, metadata, routing, release or security need the full `verify`.
 - **No false success**: a missing assertion target fails. Do not add skips, `continue-on-error` or optional steps to make a run pass.
 - **Negative and security cases**: keep the origin-check and 404 assertions. New external requests fail the suite.
-- **Bug fixes**: add a regression test that fails before the fix and passes after, when the bug is observable in the built site or the scripts.
-- **No coverage quotas**: coverage percentages are not a gate.
-- **Redundant or brittle tests** may be removed or consolidated within an authorized issue. Explain the change in the PR.
+- **Reuse first**: inspect existing coverage and reuse or extend it before adding a test.
+- **Meaningful scope**: test behavior, public contracts, and regression and security invariants at the smallest appropriate scope. Avoid implementation details, doc wording, test scaffolding, speculative or duplicated cases, tests of tests (unless a concrete failure would invalidate important evidence or isolation), custom frameworks and complex fixtures.
+- **Bug fixes**: cover the reported failure and its boundary with behavioral regression tests, judged against the acceptance criteria and expected behavior. A suitable existing test may serve. Nobody asks for proof that a test fails on old or broken code, and its absence is not a finding. A missing behavioral check for the bug is.
+- **No coverage quotas**: coverage percentages, test-count targets and layer ratios are not gates.
+- **Redundant, obsolete or brittle tests** may be removed, replaced or consolidated within the authorized task scope without owner approval, provided meaningful coverage and the required gates are preserved. Explain the reason and the preserved coverage in the PR.
 - **No paid services and no production credentials**: tests run locally and in CI without them.
 
 ## Acceptance
 
-Full suite: `mise run verify` passes on the PR head, and `required` passes on the PR. Merged-base `required` passes on `main` before a release (see [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)).
+Full suite: `mise run verify` passes on the PR head, and `required` passes on the PR. CI runs the same steps as `npm run verify` inside the pinned browser image (see [SECURITY.md](SECURITY.md)). Merged-base `required` passes on `main` before a release (see [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)).
 
 ## Known gaps
 

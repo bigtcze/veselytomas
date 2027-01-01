@@ -14,6 +14,15 @@
       "groupName": "Node.js LTS",
       "versioning": "node",
       "ignoreUnstable": true
+    },
+    {
+      "matchPackageNames": ["playwright", "mcr.microsoft.com/playwright"],
+      "groupName": "Playwright"
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mcr.microsoft.com/playwright"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
     }
   ]
 }
